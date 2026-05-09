@@ -1,0 +1,149 @@
+    def edit_sale_ui(self):
+        """Edit selected sale"""
+        sel = self.recent_sales_tree.selection()
+        if not sel:
+            messagebox.showinfo("Select", "Select a sale to edit first.")
+            return
+        
+        # Get sale ID from tree
+        sale_id = int(self.recent_sales_tree.item(sel[0])['values'][0])
+        
+        # Fetch sale data
+        conn = get_conn()
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM sales WHERE id=?", (sale_id,))
+        sale = cur.fetchone()
+        
+        # Fetch sale items (currently supports single-item sales)
+        cur.execute("SELECT * FROM sales_items WHERE sale_id=?", (sale_id,))
+        sale_item = cur.fetchone()
+        conn.close()
+        
+        if not sale or not sale_item:
+            messagebox.showerror("Error", "Sale data not found.")
+            return
+        
+        # Create edit dialog
+        top = tk.Toplevel(self)
+        top.title(f"Edit Sale #{sale_id}")
+        top.geometry("500x420")
+        top.configure(bg=BG_COLOR)
+        
+        # Header
+        header = ttk.Frame(top, style='Panel.TFrame')
+        header.pack(fill='x', padx=12, pady=10)
+        ttk.Label(header, text=f"✏️ Edit Sale #{sale_id}", font=("Segoe UI", 16, "bold")).pack(side='left')
+        
+        # Form
+        form = ttk.Frame(top, style='Panel.TFrame')
+        form.pack(padx=15, pady=15, fill='both', expand=True)
+        
+        # Customer
+        ttk.Label(form, text="Customer:").grid(row=0, column=0, sticky='w', pady=8)
+        customer_combo = ttk.Combobox(form, width=35, state="readonly")
+        customers = list_customers()
+        customer_combo['values'] = [f"{c['id']}: {c['name']}" for c in customers]
+        # Set current customer
+        for idx, c in enumerate(customers):
+            if c['id'] == sale['customer_id']:
+                customer_combo.current(idx)
+                break
+        customer_combo.grid(row=0, column=1, sticky='ew', pady=8)
+        
+        # Product
+        ttk.Label(form, text="Product:").grid(row=1, column=0, sticky='w', pady=8)
+        product_combo = ttk.Combobox(form, width=35, state=readonly")
+        products = list_products()
+        product_combo['values'] = [f"{p['id']}: {p['name']}" for p in products]
+        # Set current product
+        for idx, p in enumerate(products):
+            if p['id'] == sale_item['product_id']:
+                product_combo.current(idx)
+                break
+        product_combo.grid(row=1, column=1, sticky='ew', pady=8)
+        
+        # Quantity
+        ttk.Label(form, text="Quantity:").grid(row=2, column=0, sticky='w', pady=8)
+        qty_entry = ttk.Entry(form)
+        qty_entry.insert(0, str(sale_item['qty']))
+        qty_entry.grid(row=2, column=1, sticky='ew', pady=8)
+        
+        # Rate
+        ttk.Label(form, text="Rate (per unit):").grid(row=3, column=0, sticky='w', pady=8)
+        rate_entry = ttk.Entry(form)
+        rate_entry.insert(0, str(sale_item['rate']))
+        rate_entry.grid(row=3, column=1, sticky='ew', pady=8)
+        
+        # Date
+        ttk.Label(form, text="Date (YYYY-MM-DD):").grid(row=4, column=0, sticky='w', pady=8)
+        date_entry = ttk.Entry(form)
+        date_entry.insert(0, sale['date'][:10] if sale['date'] else datetime.now().strftime('%Y-%m-%d'))
+        date_entry.grid(row=4, column=1, sticky='ew', pady=8)
+        
+        # Total display
+        total_label = tk.Label(form, text=f"Total: Rs{sale['total']:,.2f}", font=("Segoe UI", 12, "bold"), fg=ACCENT, bg=PANEL_BG)
+        total_label.grid(row=5, column=0, columnspan=2, sticky='ew', pady=10)
+        
+        def update_total(event=None):
+            try:
+                qty = float(qty_entry.get() or 0)
+                rate = float(rate_entry.get() or 0)
+                total = qty * rate
+                total_label.config(text=f"Total: Rs{total:,.2f}")
+            except:
+                total_label.config(text="Total: Invalid")
+        
+        qty_entry.bind('<KeyRelease>', update_total)
+        rate_entry.bind('<KeyRelease>', update_total)
+        
+        form.grid_columnconfigure(1, weight=1)
+        
+        # Buttons
+        btn_frame = ttk.Frame(form, style='Panel.TFrame')
+        btn_frame.grid(row=6, column=0, columnspan=2, pady=15, sticky='ew')
+        
+        def save_changes():
+            if not product_combo.get():
+                messagebox.showwarning("Missing", "Select a product.")
+                return
+            try:
+                new_qty = float(qty_entry.get())
+                new_rate = float(rate_entry.get())
+            except:
+                messagebox.showerror("Invalid", "Enter numeric quantity and rate.")
+                return
+            
+            if new_qty <= 0 or new_rate <= 0:
+                messagebox.showwarning("Invalid", "Quantity and rate must be positive.")
+                return
+            
+            new_customer_id = int(customer_combo.get().split(":")[0])
+            new_product_id = int(product_combo.get().split(":")[0])
+            new_date = date_entry.get().strip()
+            
+            # Update the sale
+            try:
+                update_sale(
+                    sale_id,
+                    new_customer_id=new_customer_id,
+                    new_items=[{'product_id': new_product_id, 'qty': new_qty, 'rate': new_rate}],
+                    new_date=new_date
+                )
+                messagebox.showinfo("Success", f"Sale #{sale_id} updated successfully!")
+            except ValueError as e:
+                messagebox.showerror("Error", str(e))
+                return
+            
+            # Refresh displays
+            self.refresh_dashboard()
+            self.refresh_sales_list()
+            self.refresh_product_list()
+            self.refresh_customer_list()
+            
+            top.destroy()
+        
+        ttk.Button(btn_frame, text="✓ Save Changes", command=save_changes, style='Primary.TButton', width=20).grid(row=0, column=0, padx=5)
+        ttk.Button(btn_frame, text="✗ Cancel", command=top.destroy, style='Secondary.TButton', width=20).grid(row=0, column=1, padx=5)
+        
+        btn_frame.grid_columnconfigure(0, weight=1)
+        btn_frame.grid_columnconfigure(1, weight=1)

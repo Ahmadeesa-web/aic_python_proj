@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "export_date": "2026-01-18T20:41:53.347932",
+    "version": "1.0",
+    "app_name": "Chemical Management System",
+    "record_counts": {
+      "customers": 1,
+      "suppliers": 0,
+      "products": 1,
+      "sales": 2,
+      "sales_items": 2,
+      "purchases": 0,
+      "purchase_items": 0,
+      "customer_payments": 0,
+      "supplier_payments": 0,
+      "expenses": 0,
+      "settings": 1
+    }
+  },
+  "tables": {
+    "customers": [
+      {
+        "id": 1,
+        "name": "Ahmad",
+        "phone": "03072085720",
+        "address": "millat town",
+        "opening_balance": 100.0
+      }
+    ],
+    "suppliers": [],
+    "products": [
+      {
+        "id": 1,
+        "name": "fixer ",
+        "unit": "kg",
+        "stock": 990.0,
+        "price": 100.0,
+        "supplier_id": null
+      }
+    ],
+    "sales": [
+      {
+        "id": 1,
+        "customer_id": 1,
+        "date": "2026-01-18T20:40:47",
+        "total": 500.0,
+        "note": "Test sale for export"
+      },
+      {
+        "id": 2,
+        "customer_id": 1,
+        "date": "2026-01-18T20:41:53",
+        "total": 500.0,
+        "note": "Test sale for export"
+      }
+    ],
+    "sales_items": [
+      {
+        "id": 1,
+        "sale_id": 1,
+        "product_id": 1,
+        "qty": 5.0,
+        "rate": 100.0,
+        "amount": 500.0
+      },
+      {
+        "id": 2,
+        "sale_id": 2,
+        "product_id": 1,
+        "qty": 5.0,
+        "rate": 100.0,
+        "amount": 500.0
+      }
+    ],
+    "purchases": [],
+    "purchase_items": [],
+    "customer_payments": [],
+    "supplier_payments": [],
+    "expenses": [],
+    "settings": [
+      {
+        "key": "theme",
+        "value": "financial_professional"
+      }
+    ]
+  }
+}

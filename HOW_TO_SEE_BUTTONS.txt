@@ -1,0 +1,75 @@
+# HOW TO SEE THE EDIT/DELETE BUTTONS IN EXPENSES
+
+## The Problem
+You're running an OLD executable (.exe) file that was built BEFORE the Edit and Delete buttons were added to the code.
+
+## ✅ SOLUTION 1: Run Python Script Directly (EASIEST)
+
+**Close the current application first!** Then run this command:
+
+```cmd
+py "c:\Users\Eesa\Desktop\spotify clone\chemical.py\chem_manager.py"
+```
+
+or
+
+```cmd
+python "c:\Users\Eesa\Desktop\spotify clone\chemical.py\chem_manager.py"
+```
+
+**This will show the Edit and Delete buttons immediately!**
+
+---
+
+## ✅ SOLUTION 2: Rebuild the Executable
+
+If you want an updated .exe file with the buttons:
+
+### Step 1: Open Command Prompt in the folder
+1. Open folder: `c:\Users\Eesa\Desktop\spotify clone\chemical.py`
+2. Type `cmd` in the address bar and press Enter
+
+### Step 2: Run PyInstaller manually
+
+```cmd
+pyinstaller --name ChemicalManager --onefile --windowed --clean --add-data "company_logo.jpg;." chem_manager.py
+```
+
+### Step 3: Find your new .exe
+- Location: `c:\Users\Eesa\Desktop\spotify clone\chemical.py\dist\ChemicalManager.exe`
+- Run this new exe file
+
+---
+
+## What You'll See After Running:
+
+### Expenses Section Will Have:
+```
+Expense History
+┌─────────────────────────────────────────┐
+│ [Expense table with data]              │
+│                                         │
+└─────────────────────────────────────────┘
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Actions:  [✏️ Edit Expense]  [🗑️ Delete Expense]  [🔄 Refresh List]
+```
+
+### The 3 Buttons:
+1. **✏️ Edit Expense** - Click to modify selected expense
+2. **🗑️ Delete Expense** - Click to remove selected expense  
+3. **🔄 Refresh List** - Click to reload expense data
+
+---
+
+## Quick Test:
+1. Close the current application
+2. Run Python script: `py chem_manager.py`
+3. Click "🧾 Expenses" in sidebar
+4. Look below the expense table
+5. You should see the 3 buttons!
+
+---
+
+## Note:
+The buttons ARE in your `chem_manager.py` file at lines 4345-4360.
+They just aren't in your old .exe file yet!
